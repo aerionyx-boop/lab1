@@ -1,19 +1,37 @@
 #pragma once
-#include "Data.hpp"
-struct CompleteBinaryTree : Data {
+
+#include <cstddef>
+#include <memory>
+#include <string>
+#include <vector>
+
+class CompleteBinaryTree {
+  public:
+    void insert(const std::string &value);
+    bool find(const std::string &value) const;
+    bool isComplete() const;
+    void printTree() const;
+    std::vector<std::string> getData() const;
+    void setData(const std::vector<std::string> &values);
+    std::vector<std::string> traversal(const std::string &order) const;
+
+  private:
     struct Node {
-        string s;
-        Node *l = nullptr, *r = nullptr;
+        explicit Node(const std::string &value) : value(value) {
+        }
+
+        std::string value;
+        std::unique_ptr<Node> left;
+        std::unique_ptr<Node> right;
     };
-    Node *root = nullptr;
-    size_t n = 0;
-    static void clear(Node *p);
-    ~CompleteBinaryTree() override;
-    void append(string s) override;
-    static bool has(Node *p, const string &s);
-    static size_t count(Node *p);
-    static bool complete(Node *p, size_t i, size_t n);
-    static void walk(Node *p, V &v, string mode);
-    void show() const;
-    V values() const override;
+
+    static bool find(const Node *node, const std::string &value);
+    static std::size_t countNodes(const Node *node);
+    static bool checkPositions(const Node *node, std::size_t position, std::size_t size);
+    static void printNode(const Node *node, const std::string &indent, const char *label);
+    static void traverse(const Node *node, const std::string &order,
+                         std::vector<std::string> &values);
+
+    std::unique_ptr<Node> root;
+    std::size_t size = 0;
 };

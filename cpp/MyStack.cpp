@@ -1,14 +1,27 @@
 #include "MyStack.hpp"
-MyStack::MyStack() : List(true) {
+#include <stdexcept>
+
+using namespace std;
+
+void MyStack::push(const string &val) {
+    push_back(val);
 }
-void MyStack::push(string s) {
-    append(s);
-}
+
 string MyStack::pop() {
-    check(tail, "empty container");
-    return eraseAfter(prev(tail));
+    string v = peek();
+    remove_at(size - 1);
+    return v;
 }
+
 string MyStack::peek() const {
-    check(tail, "empty container");
-    return tail->s;
+    if (size == 0) {
+        throw runtime_error("Stack is empty");
+    }
+    return data[size - 1];
+}
+
+void MyStack::print() const {
+    for (int i = size - 1; i >= 0; --i) {
+        cout << data[i] << " ";
+    }
 }

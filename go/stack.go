@@ -1,21 +1,30 @@
 package main
 
-type Stack struct{ List }
+import (
+	"errors"
+	"fmt"
+)
 
-func newStack() *Stack {
-	return &Stack{List: List{doub: true}}
+type MyStack struct {
+	data []string
 }
 
-func (s *Stack) push(v string) {
-	s.append(v)
+func (s *MyStack) Push(val string) { s.data = append(s.data, val) }
+
+func (s *MyStack) Pop() (string, error) {
+	if len(s.data) == 0 {
+		return "", errors.New("stack is empty")
+	}
+	v := s.data[len(s.data)-1]
+	s.data = s.data[:len(s.data)-1]
+	return v, nil
 }
 
-func (s *Stack) peek() string {
-	check(s.tail != nil, "empty container")
-	return s.tail.s
+func (s *MyStack) Print() {
+	for i := len(s.data) - 1; i >= 0; i-- {
+		fmt.Print(s.data[i], " ")
+	}
 }
 
-func (s *Stack) pop() string {
-	s.peek()
-	return s.eraseAfter(s.tail.prev)
-}
+func (s *MyStack) GetData() []string  { return s.data }
+func (s *MyStack) SetData(d []string) { s.data = d }

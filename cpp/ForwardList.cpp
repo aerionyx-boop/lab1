@@ -1,100 +1,260 @@
 #include "ForwardList.hpp"
-List::List(bool d) : doub(d) {
+#include <stdexcept>
+
+using namespace std;
+
+ForwardList::ForwardList() : head(nullptr), size(0) {
 }
-List::~List() {
+ForwardList::~ForwardList() {
     while (head) {
-        auto p = head;
+        Node *t = head;
         head = head->next;
-        delete p;
+        delete t;
     }
 }
-List::Node *List::find(string s) const {
-    for (auto p = head; p; p = p->next) {
-        if (p->s == s) {
-            return p;
-        }
-    }
-    return nullptr;
+
+void ForwardList::push_front(const string &val) {
+    Node *n = new Node(val);
+    n->next = head;
+    head = n;
+    size++;
 }
-List::Node *List::prev(Node *p) const {
-    if (doub) {
-        return p->prev;
-    }
-    if (p == head) {
-        return nullptr;
-    }
-    for (auto q = head; q; q = q->next) {
-        if (q->next == p) {
-            return q;
-        }
-    }
-    return nullptr;
-}
-List::Node *List::at(size_t i) const {
-    check(i < n, "index out of range");
-    auto p = head;
-    while (i--) {
-        p = p->next;
-    }
-    return p;
-}
-void List::after(Node *p, string s) {
-    auto q = new Node{s, p ? p->next : head, doub ? p : nullptr};
-    if (p) {
-        p->next = q;
+
+void ForwardList::push_back(const string &val) {
+    Node *n = new Node(val);
+    if (!head) {
+        head = n;
     } else {
-        head = q;
-    }
-    if (q->next && doub) {
-        q->next->prev = q;
-    }
-    if (!q->next) {
-        tail = q;
-    }
-    n++;
-}
-void List::append(string s) {
-    after(tail, s);
-}
-string List::eraseAfter(Node *p) {
-    auto q = p ? p->next : head;
-    check(q != nullptr, "no element");
-    string s = q->s;
-    if (p) {
-        p->next = q->next;
-    } else {
-        head = q->next;
-    }
-    if (q->next && doub) {
-        q->next->prev = p;
-    }
-    if (q == tail) {
-        tail = p;
-    }
-    delete q;
-    n--;
-    return s;
-}
-V List::values() const {
-    V v;
-    for (auto p = head; p; p = p->next) {
-        v.push_back(p->s);
-    }
-    return v;
-}
-V List::reverse() const {
-    V v;
-    if (doub) {
-        for (auto p = tail; p; p = p->prev) {
-            v.push_back(p->s);
+        Node *cur = head;
+        while (cur->next) {
+            cur = cur->next;
         }
-    } else {
-        v = values();
-        for (size_t i = 0; i < v.size() / 2; i++) {
-            swap(v[i], v[v.size() - 1 - i]);
+        cur->next = n;
+    }
+    size++;
+}
+
+void ForwardList::insert_before_value(const string &target, const string &val) {
+    if (!head) {
+        return;
+    }
+    if (head->data == target) {
+        push_front(val);
+        return;
+    }
+    Node *cur = head;
+    while (cur->next && cur->next->data != target) {
+        cur = cur->next;
+    }
+    if (cur->next) {
+        Node *n = new Node(val);
+        n->next = cur->next;
+        cur->next = n;
+        size++;
+    }
+}
+
+void ForwardList::insert_after_value(const string &target, const string &val) {
+    Node *cur = head;
+    while (cur && cur->data != target) {
+        cur = cur->next;
+    }
+    if (cur) {
+        Node *n = new Node(val);
+        n->next = cur->next;
+        cur->next = n;
+        size++;
+    }
+}
+
+void ForwardList::pop_front() {
+    if (!head) {
+        return;
+    }
+    Node *t = head;
+    head = head->next;
+    delete t;
+    size--;
+}
+
+void ForwardList::pop_back() {
+    if (!head) {
+        return;
+    }
+    if (!head->next) {
+        delete head;
+        head = nullptr;
+        size--;
+        return;
+    }
+    Node *cur = head;
+    while (cur->next->next) {
+        cur = cur->next;
+    }
+    delete cur->next;
+    cur->next = nullptr;
+    size--;
+}
+
+void ForwardList::remove_by_value(const string &val) {
+    if (!head) {
+        return;
+    }
+    if (head->data == val) {
+        pop_front();
+        return;
+    }
+    Node *cur = head;
+    while (cur->next && cur->next->data != val) {
+        cur = cur->next;
+    }
+    if (cur->next) {
+        Node *t = cur->next;
+        cur->next = t->next;
+        delete t;
+        size--;
+    }
+}
+
+void ForwardList::remove_all_by_value(const string &val) {
+    while (head && head->data == val) {
+        pop_front();
+    }
+    if (!head) {
+        return;
+    }
+    Node *cur = head;
+    while (cur->next) {
+        if (cur->next->data == val) {
+            Node *t = cur->next;
+            cur->next = t->next;
+            delete t;
+            size--;
+        } else {
+            cur = cur->next;
         }
     }
-    return v;
 }
-Forwardlist::Forwardlist() : List(false) {
+
+void ForwardList::remove_before_value(const string &target) {
+    if (!head || head->data == target) {
+        return;
+    }
+    if (head->next && head->next->data == target) {
+        pop_front();
+        return;
+    }
+    Node *cur = head;
+    while (cur->next && cur->next->next && cur->next->next->data != target) {
+        cur = cur->next;
+    }
+    if (cur->next && cur->next->next) {
+        Node *t = cur->next;
+        cur->next = t->next;
+        delete t;
+        size--;
+    }
+}
+
+void ForwardList::remove_after_value(const string &target) {
+    Node *cur = head;
+    while (cur && cur->data != target) {
+        cur = cur->next;
+    }
+    if (cur && cur->next) {
+        Node *t = cur->next;
+        cur->next = t->next;
+        delete t;
+        size--;
+    }
+}
+
+bool ForwardList::find(const string &val) const {
+    Node *cur = head;
+    while (cur) {
+        if (cur->data == val) {
+            return true;
+        }
+        cur = cur->next;
+    }
+    return false;
+}
+
+int ForwardList::getSize() const {
+    return size;
+}
+
+void ForwardList::print() const {
+    Node *cur = head;
+    while (cur) {
+        cout << cur->data << " -> ";
+        cur = cur->next;
+    }
+    cout << "NULL";
+}
+
+vector<string> ForwardList::getData() const {
+    vector<string> res;
+    Node *cur = head;
+    while (cur) {
+        res.push_back(cur->data);
+        cur = cur->next;
+    }
+    return res;
+}
+
+void ForwardList::setData(const vector<string> &d) {
+    while (head) {
+        Node *t = head;
+        head = head->next;
+        delete t;
+    }
+    size = 0;
+    for (const auto &v : d) {
+        push_back(v);
+    }
+}
+
+void ForwardList::insert_at(int index, const string &val) {
+    if (index < 0 || index > size) {
+        throw out_of_range("Index out of range");
+    }
+    if (index == 0) {
+        push_front(val);
+        return;
+    }
+    if (index == size) {
+        push_back(val);
+        return;
+    }
+    Node *previous = head;
+    for (int i = 1; i < index; ++i) {
+        previous = previous->next;
+    }
+    Node *node = new Node(val);
+    node->next = previous->next;
+    previous->next = node;
+    ++size;
+}
+
+void ForwardList::remove_at(int index) {
+    if (index < 0 || index >= size) {
+        throw out_of_range("Index out of range");
+    }
+    if (index == 0) {
+        pop_front();
+        return;
+    }
+    if (index == size - 1) {
+        pop_back();
+        return;
+    }
+    Node *previous = head;
+    for (int i = 1; i < index; ++i) {
+        previous = previous->next;
+    }
+    Node *node = previous->next;
+    previous->next = node->next;
+    delete node;
+    --size;
 }

@@ -1,39 +1,63 @@
 #include "MyArray.hpp"
-void Array::insert(size_t i, string s) {
-    check(i <= n, "index out of range");
-    if (n == cap) {
-        cap = cap ? cap * 2 : 4;
-        auto b = make_unique<string[]>(cap);
-        for (size_t j = 0; j < n; j++) {
-            b[j] = std::move(a[j]);
+#include <stdexcept>
+
+using namespace std;
+
+void MyArray::insert_at(int index, const string &val) {
+    if (index < 0 || index > size) {
+        throw out_of_range("Index out of range");
+    }
+    if (size == capacity) {
+        resize(capacity == 0 ? 2 : capacity * 2);
+    }
+    for (int i = size; i > index; --i) {
+        data[i] = data[i - 1];
+    }
+    data[index] = val;
+    size++;
+}
+
+void MyArray::remove_by_value(const string &val) {
+    for (int i = 0; i < size; ++i) {
+        if (data[i] == val) {
+            remove_at(i);
+            return;
         }
-        a = std::move(b);
     }
-    for (size_t j = n; j > i; j--) {
-        a[j] = std::move(a[j - 1]);
+}
+
+void MyArray::update_at(int index, const string &val) {
+    if (index < 0 || index >= size) {
+        throw out_of_range("Index out of range");
     }
-    a[i] = s;
-    n++;
+    data[index] = val;
 }
-void Array::append(string s) {
-    insert(n, s);
-}
-string &Array::at(size_t i) {
-    check(i < n, "index out of range");
-    return a[i];
-}
-string Array::erase(size_t i) {
-    string s = at(i);
-    for (size_t j = i + 1; j < n; j++) {
-        a[j - 1] = std::move(a[j]);
+
+string MyArray::get(int index) const {
+    if (index < 0 || index >= size) {
+        throw out_of_range("Index out of range");
     }
-    a[--n].clear();
-    return s;
+    return data[index];
 }
-V Array::values() const {
-    V v;
-    for (size_t i = 0; i < n; i++) {
-        v.push_back(a[i]);
+
+int MyArray::length() const {
+    return size;
+}
+
+void MyArray::print() const {
+    cout << "[ ";
+    for (int i = 0; i < size; ++i) {
+        cout << data[i] << " ";
     }
-    return v;
+    cout << "]";
+}
+
+void MyArray::set_from_array(const string *arr, int count) {
+    delete[] data;
+    data = new string[count];
+    for (int i = 0; i < count; ++i) {
+        data[i] = arr[i];
+    }
+    size = count;
+    capacity = count;
 }

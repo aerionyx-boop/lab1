@@ -1,0 +1,18 @@
+CXXFLAGS ?= -O2 -Wall -Wextra -Wpedantic
+CPP_VERSION := -std=c++17
+TARGET := dbms
+SOURCES := main.cpp MyArray.cpp ForwardList.cpp DoublyList.cpp MyStack.cpp MyQueue.cpp CompleteBinaryTree.cpp Database.cpp
+HEADERS := $(wildcard *.hpp)
+
+.PHONY: all clean
+
+all: $(TARGET)
+
+$(TARGET): $(SOURCES) $(HEADERS) Makefile.txt
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(CPP_VERSION) $(LDFLAGS) -o $@ $(SOURCES) $(LDLIBS)
+
+dbms_cpp: $(TARGET)
+	cp $(TARGET) $@
+
+clean:
+	$(RM) $(TARGET) dbms_cpp
